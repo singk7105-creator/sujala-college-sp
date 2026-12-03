@@ -1,5 +1,5 @@
 {
-  "enabled": false,
-  "target": "maintenance.html",
+  "enabled": true,
+  "target": "pages/about",
   "pages": ["all"]
 }
