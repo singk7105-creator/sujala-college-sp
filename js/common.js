@@ -39,87 +39,104 @@ if (backTop) {
 //  Centralized Website Redirect System
 // =========================================
 
-(function () {
+(async function websiteRedirect() {
 
-  // Script ki apni location (sync mein hi pakadni padti hai)
-  const scriptEl = document.currentScript;
-  if (!scriptEl || !scriptEl.src) return;
+  try {
 
-  // Website root = js/ folder ka parent folder
-  const root = new URL('../', scriptEl.src);
+    // Script ki location (currentScript na mile to src se dhundho)
+    const scriptEl =
+      document.currentScript ||
+      document.querySelector('script[src*="redirect"]');
 
-  // Path saaf karta hai: .html, index.html aur extra slash hata deta hai
-  const clean = (path) => path
-    .replace(/(^|\/)index\.html$/i, '$1')
-    .replace(/\.html$/i, '')
-    .replace(/^\/+|\/+$/g, '');
+    if (!scriptEl || !scriptEl.src) return;
 
-  // Root ke hisaab se relative path
-  const relPath = (pathname) => clean(
-    pathname.startsWith(root.pathname)
-      ? pathname.slice(root.pathname.length)
-      : pathname
-  );
+    const scriptDir = new URL('./', scriptEl.src);
 
-  (async function websiteRedirect() {
+    // Redirect Configuration dhundho: script ke folder se upar ki taraf
+    const candidates = [
+      new URL('../', scriptDir),
+      scriptDir,
+      new URL('../../', scriptDir)
+    ];
 
-    try {
+    let root = null;
+    let config = null;
 
-      // Load Redirect Configuration
-      const response = await fetch(
-        new URL('data/redirect.json', root),
-        { cache: 'no-store' }
-      );
-
-      if (!response.ok) return;
-
-      const config = await response.json();
-
-      // Check Redirect Status
-      if (config.enabled !== true) return;
-
-      // Validate Configuration
-      if (
-        typeof config.target !== 'string' ||
-        !config.target.trim() ||
-        !Array.isArray(config.pages)
-      ) return;
-
-      // Destination Page (leading slash ho ya na ho, root ke andar hi jayega)
-      const targetURL = new URL(
-        config.target.trim().replace(/^\/+/, ''),
-        root
-      );
-
-      // Security: sirf isi website ke andar redirect allow
-      if (
-        targetURL.protocol !== window.location.protocol ||
-        targetURL.host !== window.location.host
-      ) return;
-
-      // Prevent Redirect Loop
-      const currentPath = relPath(window.location.pathname);
-
-      if (currentPath === relPath(targetURL.pathname)) return;
-
-      // Check Redirect Rules
-      const shouldRedirect = config.pages.some(page =>
-        typeof page === 'string' &&
-        (page === 'all' || clean(page) === currentPath)
-      );
-
-      // Execute Redirect
-      if (shouldRedirect) {
-        window.location.replace(targetURL.href);
-      }
-
-    } catch (error) {
-
-      console.error('Website Redirect Error:', error);
-
+    for (const base of candidates) {
+      try {
+        const res = await fetch(
+          new URL('data/redirect.json', base),
+          { cache: 'no-store' }
+        );
+        if (res.ok) {
+          config = await res.json();
+          root = base;
+          break;
+        }
+      } catch (e) { /* agla folder try karo */ }
     }
 
-  })();
+    if (!config) {
+      console.warn('Redirect: data/redirect.json nahi mila');
+      return;
+    }
+
+    // Path saaf karta hai: .html, index.html aur extra slash hata deta hai
+    const clean = (path) => path
+      .replace(/(^|\/)index\.html$/i, '$1')
+      .replace(/\.html$/i, '')
+      .replace(/^\/+|\/+$/g, '');
+
+    // Root ke hisaab se relative path
+    const relPath = (pathname) => clean(
+      pathname.startsWith(root.pathname)
+        ? pathname.slice(root.pathname.length)
+        : pathname
+    );
+
+    // Check Redirect Status
+    if (config.enabled !== true) return;
+
+    // Validate Configuration
+    if (
+      typeof config.target !== 'string' ||
+      !config.target.trim() ||
+      !Array.isArray(config.pages)
+    ) return;
+
+    // Destination Page
+    const targetURL = new URL(
+      config.target.trim().replace(/^\/+/, ''),
+      root
+    );
+
+    // Security: sirf isi website ke andar redirect allow
+    if (
+      targetURL.protocol !== window.location.protocol ||
+      targetURL.host !== window.location.host
+    ) return;
+
+    // Prevent Redirect Loop
+    const currentPath = relPath(window.location.pathname);
+
+    if (currentPath === relPath(targetURL.pathname)) return;
+
+    // Check Redirect Rules
+    const shouldRedirect = config.pages.some(page =>
+      typeof page === 'string' &&
+      (page === 'all' || clean(page) === currentPath)
+    );
+
+    // Execute Redirect
+    if (shouldRedirect) {
+      window.location.replace(targetURL.href);
+    }
+
+  } catch (error) {
+
+    console.error('Website Redirect Error:', error);
+
+  }
 
 })();
 
