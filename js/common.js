@@ -36,6 +36,95 @@ if (backTop) {
 
 
 // =========================================
+//  Centralized Website Redirect System
+// =========================================
+
+(function () {
+
+  // Script ki apni location (sync mein hi pakadni padti hai)
+  const scriptEl = document.currentScript;
+  if (!scriptEl || !scriptEl.src) return;
+
+  // Website root = js/ folder ka parent folder
+  const root = new URL('../', scriptEl.src);
+
+  // Path saaf karta hai: .html, index.html aur extra slash hata deta hai
+  const clean = (path) => path
+    .replace(/(^|\/)index\.html$/i, '$1')
+    .replace(/\.html$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+
+  // Root ke hisaab se relative path
+  const relPath = (pathname) => clean(
+    pathname.startsWith(root.pathname)
+      ? pathname.slice(root.pathname.length)
+      : pathname
+  );
+
+  (async function websiteRedirect() {
+
+    try {
+
+      // Load Redirect Configuration
+      const response = await fetch(
+        new URL('data/redirect.json', root),
+        { cache: 'no-store' }
+      );
+
+      if (!response.ok) return;
+
+      const config = await response.json();
+
+      // Check Redirect Status
+      if (config.enabled !== true) return;
+
+      // Validate Configuration
+      if (
+        typeof config.target !== 'string' ||
+        !config.target.trim() ||
+        !Array.isArray(config.pages)
+      ) return;
+
+      // Destination Page (leading slash ho ya na ho, root ke andar hi jayega)
+      const targetURL = new URL(
+        config.target.trim().replace(/^\/+/, ''),
+        root
+      );
+
+      // Security: sirf isi website ke andar redirect allow
+      if (
+        targetURL.protocol !== window.location.protocol ||
+        targetURL.host !== window.location.host
+      ) return;
+
+      // Prevent Redirect Loop
+      const currentPath = relPath(window.location.pathname);
+
+      if (currentPath === relPath(targetURL.pathname)) return;
+
+      // Check Redirect Rules
+      const shouldRedirect = config.pages.some(page =>
+        typeof page === 'string' &&
+        (page === 'all' || clean(page) === currentPath)
+      );
+
+      // Execute Redirect
+      if (shouldRedirect) {
+        window.location.replace(targetURL.href);
+      }
+
+    } catch (error) {
+
+      console.error('Website Redirect Error:', error);
+
+    }
+
+  })();
+
+})();
+
+
+// =========================================
 //  Header Loader from header.json
 // =========================================
 
