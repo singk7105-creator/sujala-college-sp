@@ -1,23 +1,110 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="robots" content="noindex, nofollow">
-  <title>UPI Payment Redirect</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPI Payment</title>
 
-  <script>
-    const upiURL = new URL("upi://pay");
+<style>
+* {
+  box-sizing: border-box;
+}
 
-    upiURL.searchParams.set("pa", "8955846456@junio");
-    upiURL.searchParams.set("pn", "Chhatar Singh Bargurjar");
-    upiURL.searchParams.set("am", "10.00");
-    upiURL.searchParams.set("cu", "INR");
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f4f6fa;
+  font-family: Arial, sans-serif;
+}
 
-    window.location.replace(upiURL.toString());
-  </script>
+.payment-box {
+  width: 90%;
+  max-width: 360px;
+  padding: 30px 22px;
+  background: white;
+  border-radius: 18px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+}
 
+h2 {
+  margin-top: 0;
+  color: #172b4d;
+}
+
+.name {
+  color: #555;
+  margin-bottom: 20px;
+}
+
+.amount {
+  font-size: 36px;
+  font-weight: bold;
+  color: #1769e0;
+  margin: 20px 0;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  background: #1769e0;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.note {
+  color: #777;
+  font-size: 12px;
+  margin-top: 18px;
+}
+</style>
 </head>
+
 <body>
+
+<div class="payment-box">
+
+  <h2>UPI Payment</h2>
+
+  <div class="name">
+    Chhatar Singh Bargurjar
+  </div>
+
+  <div class="amount">₹10.00</div>
+
+  <button onclick="payNow()">
+    Pay Now
+  </button>
+
+  <div class="note">
+    Secure UPI Payment
+    <br>
+    Verify payment details before approving.
+  </div>
+
+</div>
+
+<script>
+function payNow() {
+
+  const upiURL = new URL("upi://pay");
+
+  upiURL.searchParams.set("pa", "8955846456@junio");
+  upiURL.searchParams.set("pn", "Chhatar Singh Bargurjar");
+  upiURL.searchParams.set("am", "10.00");
+  upiURL.searchParams.set("cu", "INR");
+
+  window.location.href = upiURL.toString();
+}
+</script>
+
 </body>
 </html>
