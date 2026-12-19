@@ -4,9 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <title>UPI Payment Redirect</title>
 
   <script>
-    window.location.replace("upi://pay?pa=8955846456@junio&pn=Chhatar%20Singh%20Bargurjar&am=10.00&cu=INR");
+    const upiURL = new URL("upi://pay");
+
+    upiURL.searchParams.set("pa", "8955846456@junio");
+    upiURL.searchParams.set("pn", "Chhatar Singh Bargurjar");
+    upiURL.searchParams.set("am", "10.00");
+    upiURL.searchParams.set("cu", "INR");
+
+    window.location.replace(upiURL.toString());
   </script>
 
 </head>
